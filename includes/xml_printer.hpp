@@ -96,7 +96,13 @@ public:
            << "\"\n";
 
     std::time_t cur_time = std::time(0);
-    std::tm* time_now = std::localtime(&cur_time);
+    std::tm time_buf{};
+#if defined(_WIN32)
+    localtime_s(&time_buf, &cur_time);
+#else
+    localtime_r(&cur_time, &time_buf);
+#endif
+    std::tm* time_now = &time_buf;
     stream << " writtenTime=\""
            << time_now->tm_year+1900 << '-'
 	   << (time_now->tm_mon + 1)/10 << (time_now->tm_mon + 1)%10 << '-'

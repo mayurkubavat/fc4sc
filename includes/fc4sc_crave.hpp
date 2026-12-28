@@ -47,6 +47,7 @@
 #include <crave/experimental/Experimental.hpp>
 #if defined(SYSTEMC_INCLUDED) || defined(SC_SYSTEMC_H) || \
     (defined(__has_include) && __has_include(<sysc/datatypes/int/sc_int.h>))
+#define FC4SC_CRAVE_HAS_SYSTEMC 1
 #include <crave/experimental/SystemC.hpp>
 #endif
 
@@ -60,6 +61,7 @@ struct is_crave_bridgeable<
     T, typename std::enable_if<std::is_integral<T>::value || std::is_enum<T>::value>::type>
     : std::true_type {};
 
+#if defined(FC4SC_CRAVE_HAS_SYSTEMC)
 template <int W>
 struct is_crave_bridgeable<sc_dt::sc_int<W>>
     : std::integral_constant<bool, (W >= 1 && W <= 64)> {};
@@ -79,29 +81,39 @@ struct is_crave_bridgeable<sc_dt::sc_biguint<W>>
 template <int W>
 struct is_crave_bridgeable<sc_dt::sc_bv<W>>
     : std::integral_constant<bool, (W >= 1)> {};
+#endif
 
 namespace detail {
 
 template <typename T>
 struct is_wide_sc_bv : std::false_type {};
 
-template <int W>
-struct is_wide_sc_bv<sc_dt::sc_bv<W>> : std::integral_constant<bool, (W > 64)> {};
-
 template <typename T>
 struct is_sc_bv_type : std::false_type {};
 
+#if defined(FC4SC_CRAVE_HAS_SYSTEMC)
+template <int W>
+struct is_wide_sc_bv<sc_dt::sc_bv<W>> : std::integral_constant<bool, (W > 64)> {};
+
 template <int W>
 struct is_sc_bv_type<sc_dt::sc_bv<W>> : std::true_type {};
+#endif
+
+template <typename T>
+struct is_crave_callable_var
+    : std::integral_constant<
+          bool,
+          std::is_base_of<crave::crv_var, T>::value ||
+              std::is_base_of<crave::rand_base, T>::value> {};
 
 template <typename Lhs,
-          typename std::enable_if<std::is_base_of<crave::crv_var, typename std::decay<Lhs>::type>::value, int>::type = 0>
+          typename std::enable_if<is_crave_callable_var<typename std::decay<Lhs>::type>::value, int>::type = 0>
 inline auto as_crave_term(Lhs& lhs) -> decltype(lhs()) {
   return lhs();
 }
 
 template <typename Lhs,
-          typename std::enable_if<!std::is_base_of<crave::crv_var, typename std::decay<Lhs>::type>::value, int>::type = 0>
+          typename std::enable_if<!is_crave_callable_var<typename std::decay<Lhs>::type>::value, int>::type = 0>
 inline Lhs&& as_crave_term(Lhs&& lhs) {
   return std::forward<Lhs>(lhs);
 }
@@ -164,6 +176,7 @@ struct scalar_i128_conv<E, typename std::enable_if<std::is_enum<E>::value>::type
   static __int128 max_i128() { return static_cast<__int128>(std::numeric_limits<under_t>::max()); }
 };
 
+#if defined(FC4SC_CRAVE_HAS_SYSTEMC)
 template <int W>
 struct scalar_i128_conv<sc_dt::sc_int<W>> {
   static __int128 to_i128(const sc_dt::sc_int<W>& v) { return static_cast<__int128>(v.to_int64()); }
@@ -216,6 +229,7 @@ struct scalar_i128_conv<sc_dt::sc_bv<W>> {
                      : static_cast<__int128>((uint64_t(1) << W) - 1);
   }
 };
+#endif
 
 template <typename CvpT, typename Enable = void>
 struct crave_range_elem_type {
@@ -227,6 +241,7 @@ struct crave_range_elem_type<E, typename std::enable_if<std::is_enum<E>::value>:
   typedef typename std::underlying_type<E>::type type;
 };
 
+#if defined(FC4SC_CRAVE_HAS_SYSTEMC)
 template <int W>
 struct crave_range_elem_type<sc_dt::sc_int<W>> {
   typedef int64_t type;
@@ -251,6 +266,7 @@ template <int W>
 struct crave_range_elem_type<sc_dt::sc_bv<W>> {
   typedef uint64_t type;
 };
+#endif
 
 template <typename LhsScalar, bool HasBounds = (!std::is_void<LhsScalar>::value && !is_wide_sc_bv<LhsScalar>::value)>
 struct lhs_bounds_helper {
@@ -276,6 +292,7 @@ struct choose_range_elem {
   typedef typename std::conditional<std::is_void<A>::value, B, A>::type type;
 };
 
+#if defined(FC4SC_CRAVE_HAS_SYSTEMC)
 template <int W>
 inline uint64_t extract_sc_bv_limb(const sc_dt::sc_bv<W>& v, int lo_bit, int hi_bit) {
   const int w_idx = lo_bit / 32;
@@ -362,6 +379,7 @@ inline crave::expression build_hole_constraint_impl(
   }
   return boost::proto::make_expr<boost::proto::tag::terminal, crave::Constraint_Domain>(acc);
 }
+#endif
 
 template <typename Lhs, typename CvpT>
 inline crave::expression build_hole_constraint_impl(
@@ -404,11 +422,13 @@ inline crave::expression build_hole_constraint_impl(
   return boost::proto::make_expr<boost::proto::tag::terminal, crave::Constraint_Domain>(acc);
 }
 
+#if defined(FC4SC_CRAVE_HAS_SYSTEMC)
 template <typename Lhs, typename ValT>
 inline crave::NodePtr build_scalar_eq_node(Lhs&& lhs, const ValT& val, std::true_type /*wide_bv*/) {
   crave::NodePtr lhs_node = boost::proto::value(crave::make_expression(as_crave_term(std::forward<Lhs>(lhs))));
   return make_sc_bv_equal_node(lhs_node, val);
 }
+#endif
 
 template <typename Lhs, typename ValT>
 inline crave::NodePtr build_scalar_eq_node(Lhs&& lhs, const ValT& val, std::false_type /*wide_bv*/) {

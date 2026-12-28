@@ -645,7 +645,7 @@ protected:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return bin_data->bin_type;
   }
@@ -656,7 +656,7 @@ protected:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return bin_data->interval_hits;
   }
@@ -667,7 +667,7 @@ protected:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return bin_data->intervals;
   }
@@ -678,7 +678,7 @@ protected:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return bin_data->name;
   }
@@ -728,7 +728,7 @@ protected:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     bin_data->intervals = values_to_intervals(with_values(bin_data->intervals, pred, bin_data->name));
     bin_data->interval_hits.assign(bin_data->intervals.size(), 0);
@@ -757,7 +757,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     std::vector<interval_t<int>> intervals_int;
     for(auto inter_it : bin_data->intervals)
@@ -773,7 +773,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return bin_data->get_intervals_decimal();
   }
@@ -783,7 +783,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (!cvp.cvp_data->in_ensure_bins_) {
       cvp.prepare_explicit_bin();
@@ -847,7 +847,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     uint64_t hitsum = 0;
     for (auto hitcount : bin_data->interval_hits)
@@ -864,7 +864,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if(fc4sc_type_traits<T>::in_interval(
            val, this->bin_data->intervals[interval_index].first,
@@ -886,7 +886,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     for (size_t i = 0; i < bin_data->intervals.size(); ++i)
       if (fc4sc_type_traits<T>::in_interval(
@@ -900,7 +900,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return bin_data->intervals.empty();
   }
@@ -909,7 +909,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return bin_data->bin_type;
   }
@@ -918,7 +918,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return bin_data->interval_hits;
   }
@@ -927,7 +927,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return bin_data->name;
   }
@@ -936,7 +936,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (bin_data->bin_type != bin_t::default_ || bin_data->is_transition_bin())
       return std::vector<interval_t<T>>();
@@ -995,7 +995,7 @@ public:
   {
     if(this->valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if(fc4sc_type_traits<T>::in_interval(
            val, this->bin_data->intervals[interval_index].first,
@@ -1016,7 +1016,7 @@ public:
   {
     if(this->valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (this->drop_if_empty()) return;
     cvp.invalidate_auto_bins();
@@ -1064,7 +1064,7 @@ public:
   {
     if(this->valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (this->drop_if_empty()) return;
     cvp.invalidate_auto_bins();
@@ -1209,7 +1209,7 @@ public:
   {
     if(this->valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     std::function<bool(const T&)> fn(pred);
     with_preds_.push_back(fn);
@@ -1937,6 +1937,44 @@ public:
   explicit trans(Args... args)
   {
     add(args...);
+    validate_steps();
+  }
+
+  /*!
+   *  \brief Constructs a transition from a runtime vector of repeated steps
+   */
+  template <typename S>
+  explicit trans(const std::vector<trans_repeat_t<S>>& step_list)
+  {
+    for (const auto& s : step_list)
+      add(s);
+    validate_steps();
+  }
+
+  /*!
+   *  \brief Creates a runtime builder for transitions with dynamic step counts
+   */
+  struct builder {
+    trans<T> result{empty_tag{}};
+
+    template <typename S>
+    builder& add_step(const S& step) {
+      result.add(step);
+      return *this;
+    }
+
+    trans<T> build() {
+      result.validate_steps();
+      return std::move(result);
+    }
+  };
+
+private:
+  struct empty_tag {};
+  explicit trans(empty_tag) {}
+
+  void validate_steps() const
+  {
     if (steps.empty())
       throw std::invalid_argument("Transition needs at least one step");
     bool empty = true;
@@ -1945,6 +1983,8 @@ public:
     if (empty)
       throw std::invalid_argument("Transition must match at least one value");
   }
+
+public:
 
   /*!
    *  \brief Checks if the transition has goto or nonconsecutive repetitions,
@@ -2370,6 +2410,14 @@ protected:
   void add_trans() {}
 
   template <typename... Args>
+  void add_trans(const std::vector<trans<T>>& trs, Args... args)
+  {
+    for (const auto& tr : trs)
+      add_trans(tr);
+    add_trans(args...);
+  }
+
+  template <typename... Args>
   void add_trans(const trans<T>& tr, Args... args)
   {
     auto data = trans_data();
@@ -2461,7 +2509,7 @@ public:
   {
     if(this->valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (!cvp.cvp_data->in_ensure_bins_) {
       if (this->bin_data->bin_type == bin_t::default_) {
@@ -2721,7 +2769,7 @@ public:
   {
     if(this->valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (!cvp.cvp_data->in_ensure_bins_)
       cvp.prepare_explicit_bin();

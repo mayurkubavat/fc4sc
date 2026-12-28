@@ -1168,7 +1168,7 @@ public:
   uint64_t size() const override {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (cvp_data->parent_cvg != nullptr && !cvp_data->in_ensure_bins_)
       cvp_data->sync_options_from_parent();
@@ -1180,7 +1180,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (!is_collecting()) {
       on_stopped_sample();
@@ -1190,19 +1190,21 @@ public:
       bool cond;
       try {
         cond = sample_condition();
-      }  catch(const std::exception& e) {
+      } catch (const std::bad_function_call& e) {
         std::cerr << e.what() << "\n";
-	std::cerr << "sample_condition is not binded for coverpoint " << this->cvp_data->name << "\n";
-	throw;
+        std::cerr << "sample_condition is not binded for coverpoint " << this->cvp_data->name << "\n";
+        throw;
       }
       if (cond) {
+        T val{};
         try {
-          this->sample(sample_expression());
-	} catch(const std::exception& e) {
-	  std::cerr << e.what() << "\n";
-	  std::cerr << "sample_expression is not binded for coverpoint " << this->cvp_data->name << "\n";
-	  throw;
-	}
+          val = sample_expression();
+        } catch (const std::bad_function_call& e) {
+          std::cerr << e.what() << "\n";
+          std::cerr << "sample_expression is not binded for coverpoint " << this->cvp_data->name << "\n";
+          throw;
+        }
+        this->sample(val);
       }
       else {
         // This is a fix so that crosses are not sampled if any of the coverpoints
@@ -1244,6 +1246,24 @@ public:
     if (!has_last_sampled_value_) return false;
     out = last_sampled_value_;
     return true;
+  }
+
+  struct trans_state_snapshot {
+    std::deque<T> history;
+    size_t clean = 0;
+    uint64_t samples = 0;
+  };
+
+  trans_state_snapshot snapshot_trans_state() const
+  {
+    return trans_state_snapshot{trans_history, trans_clean, trans_samples};
+  }
+
+  void restore_trans_state(const trans_state_snapshot& snap)
+  {
+    trans_history = snap.history;
+    trans_clean = snap.clean;
+    trans_samples = snap.samples;
   }
 
   std::vector<size_t> matching_bin_indices(const T& val) const
@@ -1327,7 +1347,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     cvp_data->sync_options_from_parent();
@@ -1358,7 +1378,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     cvp_data->sync_options_from_parent();
@@ -1406,7 +1426,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return fc4sc::global::get_cvp_coverage(cvp_data, covered, total);
   }
@@ -1421,7 +1441,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (cvp_data->parent_cvg != nullptr && !cvp_data->in_ensure_bins_)
       cvp_data->sync_options_from_parent();
@@ -1458,7 +1478,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     return cvp_data;
@@ -1468,7 +1488,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     return cvp_data;
@@ -1481,7 +1501,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     return cvp_data->name;
@@ -1491,7 +1511,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     return cvp_data->name;
@@ -1504,7 +1524,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     cvp_data->sync_options_from_parent();
@@ -1515,7 +1535,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     cvp_data->sync_options_from_parent();
@@ -1529,7 +1549,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     return cvp_data->misses;
@@ -1542,7 +1562,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     return cvp_data->option.weight;
@@ -1654,7 +1674,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (cvp_data->parent_cvg != nullptr && !cvp_data->in_ensure_bins_)
       cvp_data->sync_options_from_parent();
@@ -1688,7 +1708,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (cvp_data->parent_cvg != nullptr && !cvp_data->in_ensure_bins_)
       cvp_data->sync_options_from_parent();
@@ -1746,7 +1766,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (cvp_data->parent_cvg != nullptr && !cvp_data->in_ensure_bins_)
       cvp_data->sync_options_from_parent();
@@ -1837,7 +1857,7 @@ public:
     cvp_base& cp_base = cvg.get_coverpoint(cvp_fact->cvp_data->name);
     coverpoint<ret_type>* cvp = dynamic_cast< coverpoint<ret_type>* >(&cp_base);
     if( cvp->sample_expression ) 
-      throw ("Attempted to bind sample expression that is already binded in coverpoint " + cvp->cvp_data->name + " in covergroup " + cvg.name());
+      throw std::logic_error("Attempted to bind sample expression that is already binded in coverpoint " + cvp->cvp_data->name + " in covergroup " + cvg.name());
     cvp->sample_expression = std::bind(sample_expression,std::ref(args)...);
     if(!cvg.is_enabled()) std::cerr << "Warning: called bind_sample on disabled covergroup " << cvg.name() << "\n";
   }
@@ -1854,7 +1874,7 @@ public:
     cvp_base& cp_base = cvg.get_coverpoint(cvp_fact->cvp_data->name);
     coverpoint<ret_type>* cvp = dynamic_cast< coverpoint<ret_type>* >(&cp_base);
     if( cvp->sample_condition ) 
-      throw ("Attempted to bind sample condition that is already binded in coverpoint " + cvp->name() + " in covergroup " + cvg.name());
+      throw std::logic_error("Attempted to bind sample condition that is already binded in coverpoint " + cvp->name() + " in covergroup " + cvg.name());
     cvp->sample_condition = std::bind(sample_condition,std::ref(args)...);
     if(!cvg.is_enabled()) std::cerr << "Warning: called bind_condition on disabled covergroup " << cvg.name() << "\n";
 

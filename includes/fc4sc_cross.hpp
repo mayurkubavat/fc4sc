@@ -958,7 +958,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     crs_data->sync_options_from_parent();
@@ -1023,7 +1023,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     crs_data->sync_options_from_parent();
@@ -1053,7 +1053,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     crs_data->sync_options_from_parent();
@@ -1074,7 +1074,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     return crs_data;
@@ -1084,7 +1084,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     return crs_data;
@@ -1112,7 +1112,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return fc4sc::global::get_cvp_coverage(crs_data, covered, total);
   }
@@ -1154,7 +1154,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     return crs_data->name;
@@ -1164,7 +1164,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     return crs_data->name;
@@ -1177,7 +1177,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     crs_data->sync_options_from_parent();
@@ -1188,7 +1188,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     crs_data->sync_options_from_parent();
@@ -1202,7 +1202,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     return crs_data->misses;
@@ -1215,7 +1215,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     return this->crs_data->option.weight;
@@ -1225,7 +1225,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     ensure_bins();
 
@@ -1243,7 +1243,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     ensure_bins();
 
@@ -1255,7 +1255,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
 
     return cvps_vec;
@@ -1358,7 +1358,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     crs_data->sync_options_from_parent();
     ensure_bins();
@@ -1458,7 +1458,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (truncated != nullptr) *truncated = false;
     CrossQueueType out;

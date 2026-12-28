@@ -182,14 +182,14 @@ public:
 
   void register_sub_cvg_type(dynamic_covergroup_factory* cvg) {
     if (this->cvg_types.count(cvg->type_name) > 0)
-      throw ("Covergroup already registered in this scope!");
+      throw std::invalid_argument("Covergroup already registered in this scope!");
     this->cvg_types[cvg->type_name] = cvg;
     cvg->scp_type_factory = this;
   }
 
   void register_sub_scp_type(dynamic_scope_factory* scp) {
     if(this->child_scp_types.count(scp->type_name) > 0)
-      throw("scope " + scp->type_name + " already exists in scope " + this->type_name);
+      throw std::invalid_argument("scope " + scp->type_name + " already exists in scope " + this->type_name);
     this->child_scp_types[scp->type_name] = scp;
     scp->parent_scp_type = this;
   }
@@ -288,7 +288,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return scp_data;
   }
@@ -297,7 +297,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return scp_data->name;
   }
@@ -306,7 +306,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return scp_data->type_data->file_id;
   }
@@ -315,7 +315,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return scp_data->type_data->line;
   }
@@ -324,7 +324,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return scp_data->inst_file_id;
   }
@@ -333,7 +333,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return scp_data->inst_line;
   }
@@ -342,7 +342,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return scp_data->instance_id;
   }
@@ -390,7 +390,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return scp_data->type_data->type_name;
   }

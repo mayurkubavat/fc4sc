@@ -217,7 +217,7 @@ public:
   void sample_immediate() {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     cvg_data->sync_options();
     if (!this->is_enabled()) {
@@ -248,10 +248,45 @@ public:
     }
   }
 
+  /*!
+   * \brief Samples all coverpoints and crosses without aborting on illegal-bin hits.
+   *        Any illegal_bin_sample_exception is appended to \p illegal_hits and sibling
+   *        coverpoints continue sampling cleanly.
+   */
+  virtual void sample_collect_illegal(std::vector<illegal_bin_sample_exception>& illegal_hits) {
+    if (valid_data.use_count() == 0) {
+      std::cerr << "Error: coverage data has been deleted\n";
+      throw std::runtime_error("Error: coverage data has been deleted");
+    }
+    cvg_data->sync_options();
+    if (!this->is_enabled()) {
+      return;
+    }
+    if (!cvg_data->collect) {
+      for (auto& cvp : this->cvps) {
+        cvp->on_stopped_sample();
+      }
+      return;
+    }
+    if (!this->eval_iff()) {
+      return;
+    }
+    for (auto& cvp : this->cvps) {
+      try {
+        cvp->sample();
+      } catch (illegal_bin_sample_exception& e) {
+        e.update_cvg_info(this->name());
+        cvp->last_sample_success = false;
+        cvp->last_bins_hit.clear();
+        illegal_hits.push_back(std::move(e));
+      }
+    }
+  }
+
   virtual void sample() override {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     cvg_data->sync_options();
     if (!this->is_enabled()) {
@@ -286,7 +321,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     cvg_data->iff_cond = std::move(pred);
     cvg_data->iff_cond_str = expr_str;
@@ -320,7 +355,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (!pred) return;
     if (cvg_data->iff_cond) {
@@ -341,7 +376,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     cvg_data->iff_cond = std::function<bool()>();
     cvg_data->iff_cond_str.clear();
@@ -356,7 +391,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->iff_cond_str;
   }
@@ -408,9 +443,9 @@ public:
   virtual void disable_cvg() override {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
-    throw("Cannot dynamically disable statically defined covergroup " + this->name());
+    throw std::logic_error("Cannot dynamically disable statically defined covergroup " + this->name());
   }
 
 private:
@@ -445,7 +480,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     cvg_data->sync_options();
     if(this->is_enabled() && inst_coverage_is_type_coverage(cvg_data))
@@ -483,7 +518,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     cvg_data->sync_options();
     if(this->is_enabled() && inst_coverage_is_type_coverage(cvg_data))
@@ -565,7 +600,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     cvg_data->collect = true;
   }
@@ -577,7 +612,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     cvg_data->collect = false;
   }
@@ -586,7 +621,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->collect;
   }
@@ -595,7 +630,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data;
   }
@@ -604,7 +639,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data;
   }
@@ -613,7 +648,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->name;
   }
@@ -622,7 +657,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->name;
   }
@@ -637,21 +672,21 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     std::string old_name = cvg_data->name;
     if (inst_name == old_name)
       return;
     if (inst_name.empty()) {
       std::cerr << "Error: the name of covergroup " << old_name << " cannot be set to an empty string\n";
-      throw("Cannot set the name of a covergroup to an empty string");
+      throw std::invalid_argument("Cannot set the name of a covergroup to an empty string");
     }
 
     scp_base_data_model* scp_data = cvg_data->parent_scp;
     if (scp_data != nullptr) {
       if (scp_data->cvg_insts.count(inst_name) > 0 || scp_data->child_scp_insts.count(inst_name) > 0) {
         std::cerr << "Error: " << inst_name << " scope name already in use\n";
-        throw("Cannot set the name of a covergroup to a name already in use");
+        throw std::invalid_argument("Cannot set the name of a covergroup to a name already in use");
       }
       auto it = scp_data->cvg_insts.find(old_name);
       if (it != scp_data->cvg_insts.end() && it->second == cvg_data)
@@ -671,7 +706,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->option;
   }
@@ -680,7 +715,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->type_data->type_option;
   }
@@ -689,7 +724,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->type_data->type_option;
   }
@@ -698,7 +733,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->type_data->type_name;
   }
@@ -707,7 +742,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->type_data->type_name;
   }
@@ -716,7 +751,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->type_data->scp_type_name;
   }
@@ -725,7 +760,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->type_data->file_id;
   }
@@ -734,7 +769,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->type_data->line;
   }
@@ -743,7 +778,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->inst_file_id;
   }
@@ -752,7 +787,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->inst_line;
   }
@@ -761,7 +796,7 @@ public:
   {
     if(valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     return cvg_data->enable;
   }
@@ -787,7 +822,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     std::map<std::string, std::vector<interval_t<std::string>>> out;
     for (const auto* cvp : cvps) {
@@ -808,7 +843,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     std::map<std::string, std::vector<std::string>> out;
     for (const auto* cvp : cvps) {
@@ -821,7 +856,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     std::map<std::string, std::vector<uncovered_bin_info>> out;
     for (const auto* cvp : cvps) {
@@ -859,7 +894,7 @@ public:
   {
     if (valid_data.use_count() == 0) {
       std::cerr << "Error: coverage data has been deleted\n";
-      throw("Error: coverage data has been deleted");
+      throw std::runtime_error("Error: coverage data has been deleted");
     }
     if (truncated != nullptr) *truncated = false;
     std::map<std::string, std::vector<std::vector<std::string>>> out;
@@ -997,7 +1032,7 @@ public:
 
     for(auto cvp_it : this->cvps) {
       if(cvp_it->name() == cvp_name)
-        throw ("Cannot have multiple coverpoints with same name " + cvp_name + " in covergroup" + " " + this->type_name);
+        throw std::invalid_argument("Cannot have multiple coverpoints with same name " + cvp_name + " in covergroup" + " " + this->type_name);
     }
 
     coverpoint<ret_type>* dyn_cvp = new coverpoint<ret_type>;
@@ -1028,7 +1063,7 @@ public:
 
     for(auto cvp_it : this->cvps) {
       if(cvp_it->name() == cvp_name)
-        throw ("Cannot have multiple coverpoints with same name " + cvp_name + " in covergroup" + " " + this->type_name);
+        throw std::invalid_argument("Cannot have multiple coverpoints with same name " + cvp_name + " in covergroup" + " " + this->type_name);
     }
 
     coverpoint<ret_type>* dyn_cvp = new coverpoint<ret_type>;

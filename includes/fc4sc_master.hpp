@@ -101,7 +101,7 @@ public:
     (void)cvg_file_id;
     (void)cvg_line;
     std::cerr << "Cannot register sub scopes to default scope\n";
-    throw("Cannot register sub scopes to default scope\n");
+    throw std::logic_error("Cannot register sub scopes to default scope");
   }
 
 };
@@ -1090,6 +1090,8 @@ public:
 
   virtual ~global()
   {
+    delete dflt_scp;
+    dflt_scp = nullptr;
     for (auto scp_it : scps_data) {
       delete scp_it.second;
     }

@@ -101,9 +101,8 @@ TEST(set_inst_name, renames_instance) {
   reuse.sample(0, 0);
 
   // the name of another instance cannot be taken, and nothing changes
-  // what is thrown is a C string, as in the rest of the library
-  EXPECT_THROW(cg.set_inst_name("other"), const char*);
-  EXPECT_THROW(cg.set_inst_name(""), const char*);
+  EXPECT_THROW(cg.set_inst_name("other"), std::invalid_argument);
+  EXPECT_THROW(cg.set_inst_name(""), std::invalid_argument);
   EXPECT_EQ(cg.name(), "after");
   EXPECT_EQ(&scope->get_covergroup("other"), &other);
 

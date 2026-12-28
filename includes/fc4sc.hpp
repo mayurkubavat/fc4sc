@@ -54,6 +54,7 @@
 #include "fc4sc_coverage_db.hpp"
 #include "fc4sc_report.hpp"
 
+#ifndef FC4SC_NO_GLOBAL_USING
 using fc4sc::interval;
 using fc4sc::bin;
 using fc4sc::bin_array;
@@ -89,5 +90,6 @@ using fc4sc::half_open_interval;
 using fc4sc::tolerance;
 using fc4sc::percent_tolerance;
 using fc4sc::uncovered_bin_info;
+#endif /* FC4SC_NO_GLOBAL_USING */
 
 #endif /* FC4SC_HPP */

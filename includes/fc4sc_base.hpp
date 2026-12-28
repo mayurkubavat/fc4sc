@@ -1684,7 +1684,7 @@ public:
         return *cvp;
       }
     }
-    throw("No coverpoint " + name + " in " + this->name());
+    throw std::out_of_range("No coverpoint " + name + " in " + this->name());
   }
 
   /*! get const coverpoint reference by name within this covergroup*/
@@ -1696,7 +1696,7 @@ public:
         return *cvp;
       }
     }
-    throw("No coverpoint " + name + " in " + this->name());
+    throw std::out_of_range("No coverpoint " + name + " in " + this->name());
   }
 
   /*! Get pointer to covergroup data */
@@ -1721,7 +1721,7 @@ public:
     // function is used multiple times with pointers to the the same coverpoint,
     // we make sure that the damage is minimal at least.
     if (std::find(std::begin(cvps), std::end(cvps), cvp) != std::end(cvps))
-      throw ("Coverpoint already registered in this covergroup!");
+      throw std::invalid_argument("Coverpoint already registered in this covergroup!");
     cvps.push_back(cvp);
   }
 
@@ -1951,7 +1951,7 @@ public:
     if(cvg_insts.count(name) > 0 || child_scp_insts.count(name) > 0)
     {
       std::cerr << name << " scope name already in use\n";
-      throw;
+      throw std::invalid_argument(name + " scope name already in use");
     }
   }
 
@@ -1996,7 +1996,7 @@ public:
     if(child_scp_insts.count(name) > 0) {
       return *(child_scp_insts[name]);
     }
-    throw("No child scope " + name + " in " + this->name());
+    throw std::out_of_range("No child scope " + name + " in " + this->name());
   }
 
   /*! Get covergroup instance by name */
@@ -2005,7 +2005,7 @@ public:
     if(this->cvg_insts.count(name) > 0) {
       return *(this->cvg_insts[name]);
     }
-    throw("No covergroup " + name + " in " + this->name());
+    throw std::out_of_range("No covergroup " + name + " in " + this->name());
   }
 
 
@@ -2266,6 +2266,11 @@ public:
     this->cvg_name = cvg_name;
     update_message();
   }
+
+  const std::string& get_cvg_name() const { return cvg_name; }
+  const std::string& get_cvp_name() const { return cvp_name; }
+  const std::string& get_bin_name() const { return bin_name; }
+  const std::string& get_value_hit() const { return value_hit; }
 
   const char * what () const throw () {
     return message.c_str();
