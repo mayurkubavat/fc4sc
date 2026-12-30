@@ -80,9 +80,9 @@ template<typename forbidden, typename first> struct forbid_type<forbidden, first
  * for additional constructor arguments (args) have to be given here as well, and not in
  * the corresponding CG_CONS_DEF.
  */
-#define CG_CONS_DECL(type, args...) \
+#define CG_CONS_DECL(type, ...) \
   using covergroup::sample; \
-  type(std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, fc4sc::global* cntxt = fc4sc::global::getter(), ##args)
+  type(std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, fc4sc::global* cntxt = fc4sc::global::getter(), ##__VA_ARGS__)
 
 /*!
  * \brief Macro to define constructor for covergroup registration.
@@ -92,8 +92,8 @@ template<typename forbidden, typename first> struct forbid_type<forbidden, first
  * The default arguments of the constructor belong to the declaration (CG_CONS_DECL),
  * so additional constructor arguments (args) must be given without default values here.
  */
-#define CG_CONS_DEF(type, args...) \
-  type::type(std::string inst_name, const char *auto_inst_file_name, int auto_line, fc4sc::global* cntxt, ##args) : fc4sc::covergroup(#type, __FILE__, __LINE__, inst_name, auto_inst_file_name, auto_line, cntxt)
+#define CG_CONS_DEF(type, ...) \
+  type::type(std::string inst_name, const char *auto_inst_file_name, int auto_line, fc4sc::global* cntxt, ##__VA_ARGS__) : fc4sc::covergroup(#type, __FILE__, __LINE__, inst_name, auto_inst_file_name, auto_line, cntxt)
 
 /*!
  * \brief Macro to register your covergroup.
@@ -101,9 +101,9 @@ template<typename forbidden, typename first> struct forbid_type<forbidden, first
  * This macro expands to a constructor for your custom type, which calls a parent constructor
  * to register the new instance, with some additional info useful for displaying the final report.
  */
-#define CG_CONS(type, args...) \
+#define CG_CONS(type, ...) \
   using covergroup::sample; \
-  type(std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, fc4sc::global* cntxt = fc4sc::global::getter(), ##args) : fc4sc::covergroup(#type, __FILE__, __LINE__, inst_name, auto_inst_file_name, auto_line, cntxt)
+  type(std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, fc4sc::global* cntxt = fc4sc::global::getter(), ##__VA_ARGS__) : fc4sc::covergroup(#type, __FILE__, __LINE__, inst_name, auto_inst_file_name, auto_line, cntxt)
 
 /*!
  * \brief Macro to declare constructor for covergroup registration within a scope.
@@ -115,9 +115,9 @@ template<typename forbidden, typename first> struct forbid_type<forbidden, first
  * for additional constructor arguments (args) have to be given here as well, and not in
  * the corresponding CG_SCOPED_CONS_DEF.
  */
-#define CG_SCOPED_CONS_DECL(type, scp_type, args...) \
+#define CG_SCOPED_CONS_DECL(type, scp_type, ...) \
   using covergroup::sample; \
-  type(fc4sc::scp_base& scp, std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, ##args)
+  type(fc4sc::scp_base& scp, std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, ##__VA_ARGS__)
 
 /*!
  * \brief Macro to define constructor for covergroup registration within a scope.
@@ -128,8 +128,8 @@ template<typename forbidden, typename first> struct forbid_type<forbidden, first
  * The default arguments of the constructor belong to the declaration (CG_SCOPED_CONS_DECL),
  * so additional constructor arguments (args) must be given without default values here.
  */
-#define CG_SCOPED_CONS_DEF(type, scp_type, args...) \
-  scp_type::type::type(fc4sc::scp_base& scp, std::string inst_name, const char *auto_inst_file_name, int auto_line, ##args) : fc4sc::covergroup(scp, #type, scp_type::scp_type_name(), __FILE__, __LINE__, inst_name, auto_inst_file_name, auto_line)
+#define CG_SCOPED_CONS_DEF(type, scp_type, ...) \
+  scp_type::type::type(fc4sc::scp_base& scp, std::string inst_name, const char *auto_inst_file_name, int auto_line, ##__VA_ARGS__) : fc4sc::covergroup(scp, #type, scp_type::scp_type_name(), __FILE__, __LINE__, inst_name, auto_inst_file_name, auto_line)
 
 
 /*!
@@ -139,9 +139,9 @@ template<typename forbidden, typename first> struct forbid_type<forbidden, first
  * to register the new instance, with some additional info useful for displaying the final report.
  * Requires that the covergroup must be associated with a scope when instantiated.
  */
-#define CG_SCOPED_CONS(type, scp_type, args...) \
+#define CG_SCOPED_CONS(type, scp_type, ...) \
   using covergroup::sample; \
-  type(fc4sc::scp_base& scp, std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, ##args) : fc4sc::covergroup(scp, #type, scp_type::scp_type_name(), __FILE__, __LINE__, inst_name, auto_inst_file_name, auto_line)
+  type(fc4sc::scp_base& scp, std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, ##__VA_ARGS__) : fc4sc::covergroup(scp, #type, scp_type::scp_type_name(), __FILE__, __LINE__, inst_name, auto_inst_file_name, auto_line)
 
 /*!
  * \brief Macro to register your covergroup within a scope.
@@ -150,8 +150,8 @@ template<typename forbidden, typename first> struct forbid_type<forbidden, first
  * to register the new instance, with some additional info useful for displaying the final report.
  * Requires that the covergroup must be associated with a scope when instantiated.
  */
-#define CG_SCOPED_INST(name, args...) \
-  name(*this,#name,__FILE__,__LINE__,##args)
+#define CG_SCOPED_INST(name, ...) \
+  name(*this,#name,__FILE__,__LINE__,##__VA_ARGS__)
 
 /*!
  * \brief Macro to declare a sampling point variable and register some names
@@ -202,48 +202,48 @@ template<typename forbidden, typename first> struct forbid_type<forbidden, first
 #define FC4SC_EXPAND(x) x
 #define FC4SC_UNPAREN(...) __VA_ARGS__
 
-#define CG_EXTEND_DECL(type, base_type, args...) \
+#define CG_EXTEND_DECL(type, base_type, ...) \
   using base_type::sample; \
-  type(std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, fc4sc::global* cntxt = fc4sc::global::getter(), ##args)
+  type(std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, fc4sc::global* cntxt = fc4sc::global::getter(), ##__VA_ARGS__)
 
-#define CG_EXTEND_DEF(type, base_type, args...) \
-  type::type(std::string inst_name, const char *auto_inst_file_name, int auto_line, fc4sc::global* cntxt, ##args) \
+#define CG_EXTEND_DEF(type, base_type, ...) \
+  type::type(std::string inst_name, const char *auto_inst_file_name, int auto_line, fc4sc::global* cntxt, ##__VA_ARGS__) \
     : base_type(fc4sc::detail::forward_derived_type(inst_name, fc4sc::detail::derived_type_guard(#type, __FILE__, __LINE__)), auto_inst_file_name, auto_line, cntxt)
 
-#define CG_EXTEND_BASE_DEF(type, base_type, base_args, args...) \
-  type::type(std::string inst_name, const char *auto_inst_file_name, int auto_line, fc4sc::global* cntxt, ##args) \
+#define CG_EXTEND_BASE_DEF(type, base_type, base_args, ...) \
+  type::type(std::string inst_name, const char *auto_inst_file_name, int auto_line, fc4sc::global* cntxt, ##__VA_ARGS__) \
     : base_type(fc4sc::detail::forward_derived_type(inst_name, fc4sc::detail::derived_type_guard(#type, __FILE__, __LINE__)), auto_inst_file_name, auto_line, cntxt, FC4SC_UNPAREN base_args)
 
-#define CG_EXTEND(type, base_type, args...) \
+#define CG_EXTEND(type, base_type, ...) \
   using base_type::sample; \
-  type(std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, fc4sc::global* cntxt = fc4sc::global::getter(), ##args) \
+  type(std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, fc4sc::global* cntxt = fc4sc::global::getter(), ##__VA_ARGS__) \
     : base_type(fc4sc::detail::forward_derived_type(inst_name, fc4sc::detail::derived_type_guard(#type, __FILE__, __LINE__)), auto_inst_file_name, auto_line, cntxt)
 
-#define CG_EXTEND_BASE(type, base_type, base_args, args...) \
+#define CG_EXTEND_BASE(type, base_type, base_args, ...) \
   using base_type::sample; \
-  type(std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, fc4sc::global* cntxt = fc4sc::global::getter(), ##args) \
+  type(std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, fc4sc::global* cntxt = fc4sc::global::getter(), ##__VA_ARGS__) \
     : base_type(fc4sc::detail::forward_derived_type(inst_name, fc4sc::detail::derived_type_guard(#type, __FILE__, __LINE__)), auto_inst_file_name, auto_line, cntxt, FC4SC_UNPAREN base_args)
 
-#define CG_SCOPED_EXTEND_DECL(type, base_type, scp_type, args...) \
+#define CG_SCOPED_EXTEND_DECL(type, base_type, scp_type, ...) \
   using base_type::sample; \
-  type(fc4sc::scp_base& scp, std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, ##args)
+  type(fc4sc::scp_base& scp, std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, ##__VA_ARGS__)
 
-#define CG_SCOPED_EXTEND_DEF(type, base_type, scp_type, args...) \
-  scp_type::type::type(fc4sc::scp_base& scp, std::string inst_name, const char *auto_inst_file_name, int auto_line, ##args) \
+#define CG_SCOPED_EXTEND_DEF(type, base_type, scp_type, ...) \
+  scp_type::type::type(fc4sc::scp_base& scp, std::string inst_name, const char *auto_inst_file_name, int auto_line, ##__VA_ARGS__) \
     : base_type(scp, fc4sc::detail::forward_derived_type(inst_name, fc4sc::detail::derived_type_guard(#type, __FILE__, __LINE__, scp_type::scp_type_name().c_str())), auto_inst_file_name, auto_line)
 
-#define CG_SCOPED_EXTEND_BASE_DEF(type, base_type, scp_type, base_args, args...) \
-  scp_type::type::type(fc4sc::scp_base& scp, std::string inst_name, const char *auto_inst_file_name, int auto_line, ##args) \
+#define CG_SCOPED_EXTEND_BASE_DEF(type, base_type, scp_type, base_args, ...) \
+  scp_type::type::type(fc4sc::scp_base& scp, std::string inst_name, const char *auto_inst_file_name, int auto_line, ##__VA_ARGS__) \
     : base_type(scp, fc4sc::detail::forward_derived_type(inst_name, fc4sc::detail::derived_type_guard(#type, __FILE__, __LINE__, scp_type::scp_type_name().c_str())), auto_inst_file_name, auto_line, FC4SC_UNPAREN base_args)
 
-#define CG_SCOPED_EXTEND(type, base_type, scp_type, args...) \
+#define CG_SCOPED_EXTEND(type, base_type, scp_type, ...) \
   using base_type::sample; \
-  type(fc4sc::scp_base& scp, std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, ##args) \
+  type(fc4sc::scp_base& scp, std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, ##__VA_ARGS__) \
     : base_type(scp, fc4sc::detail::forward_derived_type(inst_name, fc4sc::detail::derived_type_guard(#type, __FILE__, __LINE__, scp_type::scp_type_name().c_str())), auto_inst_file_name, auto_line)
 
-#define CG_SCOPED_EXTEND_BASE(type, base_type, scp_type, base_args, args...) \
+#define CG_SCOPED_EXTEND_BASE(type, base_type, scp_type, base_args, ...) \
   using base_type::sample; \
-  type(fc4sc::scp_base& scp, std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, ##args) \
+  type(fc4sc::scp_base& scp, std::string inst_name = "", const char *auto_inst_file_name = "", int auto_line = 1, ##__VA_ARGS__) \
     : base_type(scp, fc4sc::detail::forward_derived_type(inst_name, fc4sc::detail::derived_type_guard(#type, __FILE__, __LINE__, scp_type::scp_type_name().c_str())), auto_inst_file_name, auto_line, FC4SC_UNPAREN base_args)
 
 #define CG_IFF(expr) \
